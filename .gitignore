@@ -1,0 +1,26 @@
+# Local source material and derived data
+/*.csv
+/*.pdf
+/*.docx
+data/
+models/
+tmp/
+*.nc
+*.parquet
+*.joblib
+*.part
+*.sqlite*
+*.zip
+outputs/metrics/predictions.csv
+outputs/metrics/split.csv
+outputs/reports/*rows*
+outputs/reports/*.html
+.venv/
+.env
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.DS_Store
+Thumbs.db
+.streamlit/secrets.toml

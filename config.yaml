@@ -1,0 +1,4 @@
+coral_csv: global_bleaching_environmental.csv
+max_distance_km: 5.0
+seed: 42
+bootstrap_draws: 1000

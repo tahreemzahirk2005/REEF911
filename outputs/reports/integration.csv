@@ -1,0 +1,19 @@
+measure,value
+original_rows,41361.0
+overlap_before_label_filter,33361.0
+eligible,19266.0
+repeated sample,11202.0
+missing or invalid target,6846.0
+outside preceding-month coverage,4047.0
+unique_points_with_month,14733.0
+matched,17152.0
+unmatched,2114.0
+outside_radius,0.0
+no_valid_pixel,2114.0
+missing_chlor_a,2114.0
+coverage_pct,89.027
+matched_sites,8139.0
+fallback_matches,3913.0
+max_distance_km,5.0
+final_rows,17152.0
+final_columns,75.0
