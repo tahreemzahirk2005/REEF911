@@ -3,7 +3,7 @@
 **Predicting Coral Bleaching from Thermal Stress and Satellite-Derived Ocean Productivity**  
 CS 245 · Machine Learning · Tahreem Zahir Khan (503816) and Sarmad Saleem (505576)
 
-[Executed notebook](REEF911.ipynb) · [Viva guide](VIVA_GUIDE.md) · [Model metrics](outputs/metrics/scores.csv) · [Paired differences](outputs/metrics/ablation.csv) · [Matching report](outputs/reports/integration.csv)
+[Executed notebook](REEF911.ipynb) · [Model metrics](outputs/metrics/scores.csv) · [Paired differences](outputs/metrics/ablation.csv) · [Matching report](outputs/reports/integration.csv)
 
 Can previous-month chlorophyll-a help identify bleaching at reef sites the model has never seen? On 3,442 held-out surveys, adding chlorophyll-a to a thermal random forest produced **36 fewer missed cases and 27 fewer false alarms**. The F1 gain was 0.0158. Once depth and turbidity were available, the forest's F1 changed by only −0.0002. The benefit depended on the model and available environmental information.
 
@@ -164,7 +164,7 @@ Bleaching prevalence was 58.3% among matched surveys and 45.0% among unmatched s
 | `models/` | Committed fitted pipelines (`*.joblib`) and example rows, used by the simulator |
 | `app.py`, `views/`, `reefui/`, `.streamlit/` | Five-page Streamlit app: router, page scripts, theme / data loaders / SVG components, dark theme config |
 | `docs/screenshots/`, `scripts/capture_screenshots.py` | Real app screenshots for this README and the script that captures them |
-| `tests/`, `VIVA_GUIDE.md` | Integration, leakage, model and app checks (every page renders; explanations match the fitted models), plus 56 viva questions |
+| `tests/` | Integration, leakage, model and app checks (every page renders; explanations match the fitted models) |
 
 ## GitHub and data handling
 
