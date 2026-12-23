@@ -41,19 +41,24 @@ Can previous-month chlorophyll-a help identify bleaching at reef sites the model
 
 </details>
 
-**Run it** (after the notebook has been executed once):
+**Run it on your own machine.** The processed survey table, the fitted models and the held-out predictions are committed, so the full app runs straight after cloning. You don't need to download data or rerun the notebook. Use Python 3.11 or newer. The pinned scikit-learn version matters because the fitted models are loaded from `models/*.joblib`.
 
 ```powershell
+git clone https://github.com/tahreemzahirk2005/REEF911.git
+cd REEF911
+python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-app.txt
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
+
+On macOS or Linux, use `.venv/bin/python` in place of the Windows path. The app opens at http://localhost:8501.
 
 **Design and integrity principles**
 
 - *One colour, one meaning.* Turquoise always means "no recorded bleaching" and coral always means "bleached". The four learned models use a separate categorical set, checked for colour-vision deficiency and contrast on the dark surface, and every line also has its own dash style. The notebook figures use light-paper steps of the same hues.
 - *Real data only.* Maps, distributions and timelines read `data/processed/eligible.csv`. Model views read `outputs/metrics/`. The simulator reads `models/*.joblib`. Nothing is simulated or mocked. The coral drawing is labelled as illustrative.
 - *Estimate ≠ validated risk.* Every gauge sits beside held-out recall, precision and ROC-AUC, plus an empirical check of the score against real outcomes. Probabilities are explicitly described as uncalibrated.
-- *Fast and safe.* Data and models are cached (`st.cache_data` / `st.cache_resource`). A slider move only calls `predict_proba`. Missing artifacts (for example on a fresh GitHub clone, where data and models are gitignored) produce per-panel empty states instead of errors.
+- *Fast and safe.* Data and models are cached (`st.cache_data` / `st.cache_resource`). A slider move only calls `predict_proba`. If an artifact is missing (for example, after deleting `models/`), that panel shows an empty state instead of an error.
 - *No paid services.* Plotly maps use built-in Natural Earth geometry. There are no API keys or tile servers. Fonts load from Google Fonts, and system fonts are the offline fallback.
 
 To refresh the screenshots, start the app on port 8611 and run `python scripts/capture_screenshots.py --full`. This needs `pip install playwright` and drives the locally installed Chrome.
@@ -81,7 +86,7 @@ The first command requests NOAA data and creates the integration outputs. It che
 
 ### Interactive app
 
-See [The REEF911 app](#the-reef911-app) above. Install `requirements-app.txt` and run `streamlit run app.py` after the notebook completes. The app's probabilities have no independent calibration study and should not guide operational alerts.
+See [The REEF911 app](#the-reef911-app) above. It runs from a fresh clone using the committed artifacts. Rerunning the notebook regenerates those artifacts, and the app picks up the new versions. The app's probabilities have no independent calibration study and should not guide operational alerts.
 
 ## Data and integration
 
@@ -89,6 +94,8 @@ See [The REEF911 app](#the-reef911-app) above. Install `requirements-app.txt` an
 |---|---|
 | [Global bleaching and environmental data](https://www.bco-dmo.org/dataset/773466/description) | 41,361 rows, 62 columns, 1980–2020. Percent_Bleaching > 0 means bleached. Zero means no recorded bleaching. Missing and invalid outcomes are excluded. |
 | [NASA Aqua MODIS, 2018 processing](https://doi.org/10.5067/AQUA/MODIS/L3M/CHL/2018) through [NOAA OceanWatch](https://oceanwatch.pifsc.noaa.gov/erddap/info/aqua_chla_monthly_2018_0/index.html) | `aqua_chla_monthly_2018_0`, monthly `chlor_a` in mg/m³, July 2002–April 2022, 1/24° spacing, 4,320 × 8,640 centers. |
+
+**Committed data and attribution.** The repository includes `data/processed/eligible.csv`. This is a derived table of the 19,266 eligible surveys in the satellite period, with matched chlorophyll-a values for 17,152 of them. It is provided so that the app runs anywhere. The raw source CSV and the NOAA download cache are not committed. The survey data come from BCO-DMO dataset 773466, *Bleaching and environmental data for global coral reef sites from 1980–2020* (van Woesik, Burkepile, Kratochwill, Rauch). Cite it with the accompanying paper: van Woesik, R., & Kratochwill, C. (2022). A global coral-bleaching database, 1980–2020. *Scientific Data*, 9(1). https://doi.org/10.1038/s41597-022-01121-y. The chlorophyll-a values are NASA Aqua MODIS data served by NOAA OceanWatch.
 
 The NOAA request sends only satellite cell centers and preceding-month timestamps to [ERDDAP](https://oceanwatch.pifsc.noaa.gov/erddap/convert/interpolate.html). The server receives no bleaching outcomes, site IDs or documents. The code reads the time and grid axes, converts longitude conventions, ranks local cells by Haversine distance and asks for the nearest center with `Nearest/1`. It examines another center only when the closer options are unusable. No global chlorophyll raster is downloaded. No missing value is filled from another month.
 
@@ -152,9 +159,9 @@ Bleaching prevalence was 58.3% among matched surveys and 45.0% among unmatched s
 | `download_data.py`, `src/data_loading.py`, `src/integration.py` | Public input check, sample audit, batched satellite lookup and spatial matching |
 | `src/preprocessing.py`, `src/training.py`, `src/evaluation.py` | Fold-safe pipelines, search, attribution and site bootstrap |
 | `src/visualization.py`, `outputs/figures/` | Figure code and 300 DPI exports |
-| `outputs/metrics/`, `outputs/reports/` | Scores, classification reports, ROC and PR data, tuning results, importance, errors and integration audit |
-| `data/raw/`, `data/processed/` | Local NOAA cache, row audit, eligible surveys and matched `integrated.csv` |
-| `models/` | Local fitted pipelines (gitignored) |
+| `outputs/metrics/`, `outputs/reports/` | Held-out predictions, split, scores, classification reports, ROC and PR data, tuning results, importance, errors and integration audit |
+| `data/processed/eligible.csv` | Committed eligible surveys with matched chlorophyll-a, used by the app. `data/raw/` and the other processed files are local only |
+| `models/` | Committed fitted pipelines (`*.joblib`) and example rows, used by the simulator |
 | `app.py`, `views/`, `reefui/`, `.streamlit/` | Five-page Streamlit app: router, page scripts, theme / data loaders / SVG components, dark theme config |
 | `docs/screenshots/`, `scripts/capture_screenshots.py` | Real app screenshots for this README and the script that captures them |
 | `tests/`, `VIVA_GUIDE.md` | Integration, leakage, model and app checks (every page renders; explanations match the fitted models), plus 56 viva questions |
