@@ -82,8 +82,9 @@ class SurveyTest(unittest.TestCase):
         np.testing.assert_allclose(actual, expected)
 
 
-@unittest.skipUnless((METRICS / "scores.csv").exists() and (METRICS / "predictions.csv").exists(),
-                     "Run the notebook first to create local prediction files")
+@unittest.skipUnless((METRICS / "scores.csv").exists() and (METRICS / "predictions.csv").exists()
+                     and (ROOT / "data" / "processed" / "integrated.csv").exists(),
+                     "Run the notebook first to create local prediction and integrated data files")
 class ArtifactTest(unittest.TestCase):
     def test_saved_pipelines_and_metrics(self):
         df = pd.read_csv(ROOT / "data" / "processed" / "integrated.csv", low_memory=False,

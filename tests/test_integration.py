@@ -3,11 +3,13 @@ import unittest
 import numpy as np
 import pandas as pd
 from download_data import read_cache, CACHE
-from src.data_loading import (canonical_lon, prior_month, eligible_samples, load_reefs,
+from src.data_loading import (ROOT, RAW, canonical_lon, prior_month, eligible_samples, load_reefs,
                               KEY, CONFIG, PROCESSED)
 from src.integration import axes, haversine, integrate, candidates, attach, CELL, needed
 
 
+@unittest.skipUnless((ROOT / CONFIG["coral_csv"]).exists() and (RAW / "axes.csv").exists(),
+                     "Local survey CSV and NOAA grid metadata required")
 class MatchingTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -40,6 +42,7 @@ class MatchingTests(unittest.TestCase):
         self.assertFalse(self.cells.duplicated(["point",*CELL]).any())
         self.assertTrue(self.cells.groupby("point").distance_km.diff().dropna().ge(0).all())
 
+    @unittest.skipUnless(CACHE.exists(), "NOAA satellite cache required")
     def test_returned_missing_vs_unqueried(self):
         cache = read_cache()
         self.assertTrue(len(cache) > 0)
@@ -51,6 +54,8 @@ class MatchingTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError,"Incomplete NOAA cache"):
             integrate(self.raw,missing,save=False)
 
+    @unittest.skipUnless(CACHE.exists() and (PROCESSED / "integrated.csv").exists(),
+                         "NOAA satellite cache and integrated survey file required")
     def test_nearest_valid_full_cache(self):
         cache = read_cache()
         self.assertTrue(needed(self.cells,cache).empty)
