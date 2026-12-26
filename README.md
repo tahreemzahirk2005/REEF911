@@ -1,7 +1,14 @@
 # REEF911
 
 **Predicting Coral Bleaching from Thermal Stress and Satellite-Derived Ocean Productivity**  
-CS 245 · Machine Learning · Tahreem Zahir Khan (503816) and Sarmad Saleem (505576)
+CS 245 · Machine Learning
+
+| Team member | Student ID | Contribution |
+|---|---|---|
+| **Tahreem Zahir Khan** | 503816 | Integration and model development |
+| **Sarmad Saleem** | 505576 | Preprocessing and exploratory analysis |
+
+**Instructors:** Dr. Junaid Younas (Instructor) · Iram Tariq Bhatti (Lab Engineer)
 
 [Executed notebook](REEF911.ipynb) · [Model metrics](outputs/metrics/scores.csv) · [Paired differences](outputs/metrics/ablation.csv) · [Matching report](outputs/reports/integration.csv)
 
@@ -169,6 +176,3 @@ Bleaching prevalence was 58.3% among matched surveys and 45.0% among unmatched s
 ## GitHub and data handling
 
 The repository commits the code, executed notebook, figures, aggregate metrics, the processed eligible table, fitted pipelines, row-level predictions and the split ledger needed to run and verify the app. The [ignore rules](.gitignore) exclude root-level source CSV/PDF/DOCX inputs, `data/raw/` and intermediate processed tables, NOAA network files, temporary outputs, virtual environments, caches and local secrets. Check `git status --short --untracked-files=all` before committing. Keep source data under the data providers' own terms.
-
-**Proposed roles** · Tahreem Zahir Khan — integration and model development. Sarmad Saleem — preprocessing and exploratory analysis.  
-**Course** · Dr. Junaid Younas, instructor · Iram Tariq Bhatti, lab engineer.
