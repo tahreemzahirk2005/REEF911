@@ -110,13 +110,13 @@ def pr():
     return _thin(_csv(METRICS / "pr.csv"), "recall", "precision")
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_resource(show_spinner=False)
 def predictions():
     """Held-out predictions (gitignored, present after a local notebook run)."""
     return _csv(METRICS / "predictions.csv")
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_resource(show_spinner=False)
 def split():
     return _csv(METRICS / "split.csv")
 
@@ -133,11 +133,13 @@ COLUMNS = ["Site_ID", "Sample_ID", "Data_Source", "Latitude_Degrees", "Longitude
            *FEATURES]
 
 
-@st.cache_data(show_spinner="Reading reef surveys…")
+@st.cache_resource(show_spinner="Reading reef surveys…")
 def surveys():
     """Eligible surveys (one row per site and sample) with their satellite match status."""
     df = _csv(PROCESSED / "eligible.csv", usecols=COLUMNS, low_memory=False)
     df["Date"] = pd.to_datetime(df["Date"])
+    df["date_label"] = df["Date"].dt.strftime("%b %Y")
+    df["date_long"] = df["Date"].dt.strftime("%d %b %Y")
     df["year"] = df["Date"].dt.year
     df["sat_period"] = pd.to_datetime(df["sat_month"] + "-01")
     df["sat_mon"] = df["sat_period"].dt.month
@@ -149,9 +151,10 @@ def surveys():
     return df
 
 
-@st.cache_data(show_spinner=False)
-def sites(df):
-    """One point per reef coordinate for maps."""
+@st.cache_resource(show_spinner=False)
+def sites(_df, key):
+    """One point per reef coordinate for maps (keyed by the filter selection)."""
+    df = _df
     g = df.groupby(["Latitude_Degrees", "Longitude_Degrees"], sort=False)
     out = g.agg(surveys=("target", "size"), bleached=("target", "sum"),
                 mean_pct=("Percent_Bleaching", "mean"), first=("year", "min"), last=("year", "max"),
@@ -171,10 +174,23 @@ def model(experiment, algorithm):
     return joblib.load(path)
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_resource(show_spinner=False)
 def training_rows():
     """Complete training-partition rows saved by src.training.run (never test rows)."""
     return _csv(MODELS / "examples.csv").dropna().reset_index(drop=True)
+
+
+@st.cache_resource(show_spinner=False)
+def training_median():
+    """Typical training survey, shared by every simulator explanation."""
+    return training_rows().median()
+
+
+@st.cache_resource(show_spinner=False)
+def model_predictions(experiment, algorithm):
+    """Shared held-out prediction slice for one fitted model (read-only)."""
+    pred = predictions()
+    return pred[(pred.experiment == experiment) & (pred.model == algorithm)].reset_index(drop=True)
 
 
 @st.cache_data(show_spinner=False)

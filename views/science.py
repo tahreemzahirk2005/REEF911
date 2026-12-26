@@ -42,6 +42,7 @@ def stages(q, split):
     ]
 
 
+@st.fragment
 def pipeline(q, split):
     st_ = stages(q, split)
     pick = st.segmented_control("Pipeline stage", [s[0] for s in st_], default=st_[0][0], key="sci_stage",
@@ -120,6 +121,7 @@ def matching(df):
         t.chart(fig)
 
 
+@st.fragment
 def temporal(df):
     m = df[df.matched]
     a, b = st.columns([1.2, 1], gap="large")

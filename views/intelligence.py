@@ -27,7 +27,7 @@ def filters(df):
         view = view[view.Ocean_Name.isin(oceans)]
     if hemi != "Both":
         view = view[view.hemisphere == hemi]
-    return view
+    return view, ("intelligence", tuple(oceans), lo, hi, hemi)
 
 
 def selected_ids(view):
@@ -53,8 +53,8 @@ def kpis(view, focus):
     ])
 
 
-def chl_map(view):
-    s = data.sites(view)
+def chl_map(view, key):
+    s = data.sites(view, key)
     s = s[s.chl.notna()].sort_values("chl")
     log = np.log10(s.chl)
     ticks = [0.05, 0.1, 0.2, 0.5, 1, 2, 5]
@@ -112,7 +112,7 @@ def scatter(view, focus):
         fig.add_trace(go.Scattergl(
             x=g.TSA_DHW, y=g.chlor_a, mode="markers", name=f"{outcome} · {len(g):,}",
             marker=dict(size=5, color=color, opacity=0.45, line=dict(width=0)),
-            customdata=np.c_[g.index, g.Site_Name, g.Date.dt.strftime("%b %Y"), g.Percent_Bleaching],
+            customdata=np.c_[g.index, g.Site_Name, g.date_label, g.Percent_Bleaching],
             hovertemplate="<b>%{customdata[1]}</b> · %{customdata[2]}<br>DHW %{x:.1f} °C·wk · Chl-a %{y:.3f} mg/m³"
                           "<br>Bleached cover %{customdata[3]:.1f}%<extra>" + outcome + "</extra>"))
     fig.update_layout(height=470, dragmode="select", margin=dict(l=8, r=8, t=30, b=8),
@@ -203,14 +203,11 @@ def violins(sub):
     t.caption("Split violins: left half no bleaching, right half bleached, per basin with ≥ 30 surveys.")
 
 
-@guarded
-def main():
-    t.page_intro("03", "Ocean Intelligence", "The colour of the sea, <em>read against heat.</em>",
-                 "Explore the matched cohort: every survey here has a chlorophyll-a value from the calendar month before it. "
-                 "Filters apply to all panels, and a selection on the scatter plot filters the panels around it.")
+@st.fragment
+def dashboard():
     df = data.surveys()
     df = df[df.matched]
-    view = filters(df)
+    view, key = filters(df)
     if view.empty:
         t.empty("Nothing to show", "No matched surveys satisfy these filters. Widen the year range or clear the basin filter.")
         return
@@ -222,7 +219,7 @@ def main():
               "Median preceding-month chlorophyll-a at each surveyed reef, beside its seasonal rhythm in each hemisphere.")
     a, b = st.columns([1.6, 1], gap="large")
     with a:
-        chl_map(view)
+        chl_map(view, key)
     with b:
         seasonal(view)
 
@@ -243,6 +240,14 @@ def main():
         density(sub)
     with b:
         violins(sub)
+
+
+@guarded
+def main():
+    t.page_intro("03", "Ocean Intelligence", "The colour of the sea, <em>read against heat.</em>",
+                 "Explore the matched cohort: every survey here has a chlorophyll-a value from the calendar month before it. "
+                 "Filters apply to all panels, and a selection on the scatter plot filters the panels around it.")
+    dashboard()
 
 
 main()

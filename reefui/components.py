@@ -120,10 +120,10 @@ def coral_svg(probability, previous=None, caption_text=""):
 @keyframes {uid}w {{ from {{ opacity:{a0:.3f} }} to {{ opacity:{a1:.3f} }} }}
 @keyframes {uid}h {{ from {{ opacity:{1 - 0.85 * a0:.3f} }} to {{ opacity:{1 - 0.85 * a1:.3f} }} }}
 @keyframes {uid}s {{ 0%,100% {{ transform:skewX(0deg) }} 50% {{ transform:skewX(1.4deg) }} }}
-#{uid} .bleach {{ opacity:{a1:.3f}; animation:{uid}w 1.4s cubic-bezier(.4,0,.2,1); }}
-#{uid} .polyps {{ opacity:{1 - 0.85 * a1:.3f}; animation:{uid}h 1.4s cubic-bezier(.4,0,.2,1); }}
+#{uid} .bleach {{ opacity:{a1:.3f}; animation:{uid}w 1.4s cubic-bezier(.4,0,.2,1); will-change:opacity; }}
+#{uid} .polyps {{ opacity:{1 - 0.85 * a1:.3f}; animation:{uid}h 1.4s cubic-bezier(.4,0,.2,1); will-change:opacity; }}
 @keyframes {uid}b {{ 0% {{ transform:translateY(0); opacity:0 }} 15% {{ opacity:.9 }} 100% {{ transform:translateY(-300px); opacity:0 }} }}
-#{uid} .sway {{ transform-origin:50% 100%; animation:{uid}s 7s ease-in-out infinite; }}
+#{uid} .sway {{ transform-origin:50% 100%; animation:{uid}s 7s ease-in-out infinite; will-change:transform; }}
 </style>
 <svg id="{uid}" viewBox="0 0 360 300" width="100%" role="img"
  aria-label="Coral illustration, {state.lower()}, model probability {p:.0%}">
@@ -166,7 +166,7 @@ def gauge_svg(probability, previous=None, title="", subtitle="", accent=None):
 @property --{uid} {{ syntax:'<integer>'; inherits:false; initial-value:0; }}
 @keyframes {uid}a {{ from {{ stroke-dashoffset:{off0:.2f} }} to {{ stroke-dashoffset:{off1:.2f} }} }}
 @keyframes {uid}n {{ from {{ --{uid}:{round(prev * 100)} }} to {{ --{uid}:{round(p * 100)} }} }}
-#{uid} .val {{ stroke-dashoffset:{off1:.2f}; animation:{uid}a 1.3s cubic-bezier(.4,0,.2,1); }}
+#{uid} .val {{ stroke-dashoffset:{off1:.2f}; animation:{uid}a 1.3s cubic-bezier(.4,0,.2,1); will-change:stroke-dashoffset; }}
 #{uid}n {{ --{uid}:{round(p * 100)}; counter-reset:n var(--{uid}); animation:{uid}n 1.3s cubic-bezier(.4,0,.2,1); }}
 #{uid}n::before {{ content:counter(n); }}
 </style>
@@ -211,6 +211,6 @@ def pipeline_svg(stages, active):
     flow = (f'<style>@keyframes {uid} {{ from {{ transform:translateX(0) }} to {{ transform:translateX({width}px) }} }}</style>'
             f'<line x1="0" y1="128" x2="{width}" y2="128" stroke="rgba(168,230,207,0.15)" stroke-dasharray="2 5"/>'
             + "".join(f'<circle cx="0" cy="128" r="2.6" fill="{t.TURQUOISE if k % 3 else t.CORAL}" '
-                      f'style="animation:{uid} 10s linear -{k * 1.7:.1f}s infinite"/>' for k in range(6)))
+                      f'style="animation:{uid} 10s linear -{k * 1.7:.1f}s infinite;will-change:transform"/>' for k in range(6)))
     return (f'<svg viewBox="-4 0 {width + 8} 140" width="100%" role="img" aria-label="Data pipeline">'
             f'{"".join(parts)}{flow}</svg>')

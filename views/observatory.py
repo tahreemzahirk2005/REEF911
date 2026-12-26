@@ -22,6 +22,7 @@ def stats_ribbon(df):
     ])
 
 
+@st.fragment
 def world_map(df):
     left, right = st.columns([2.15, 1], gap="large")
     with left:
@@ -38,7 +39,7 @@ def world_map(df):
             return
         fig = go.Figure()
         if layer == "Sites":
-            s = data.sites(view)
+            s = data.sites(view, ("observatory", scope))
             s = s.sort_values("surveys")
             fig.add_trace(go.Scattergeo(
                 lon=s.Longitude_Degrees, lat=s.Latitude_Degrees, mode="markers",
@@ -57,7 +58,7 @@ def world_map(df):
                 fig.add_trace(go.Scattergeo(
                     lon=g.Longitude_Degrees, lat=g.Latitude_Degrees, mode="markers", name=f"{outcome} · {len(g):,}",
                     marker=dict(size=4.5, color=color, opacity=0.55, line=dict(width=0)),
-                    customdata=np.c_[g.Site_Name, g.Country_Name, g.Date.dt.strftime("%d %b %Y"), g.Percent_Bleaching],
+                    customdata=np.c_[g.Site_Name, g.Country_Name, g.date_long, g.Percent_Bleaching],
                     hovertemplate="<b>%{customdata[0]}</b> · %{customdata[1]}<br>%{customdata[2]}<br>"
                                   "Bleached cover %{customdata[3]:.1f}%<extra>" + outcome + "</extra>"))
         else:
@@ -117,6 +118,7 @@ def hotspots(df):
     t.caption("Ecoregions with ≥ 60 surveys. Bars are 95% Wilson intervals: short bars mean many surveys.")
 
 
+@st.fragment
 def timeline(df):
     years = sorted(df.year.unique())
     lo, hi = st.select_slider("Years", options=years, value=(years[0], years[-1]), key="obs_years")

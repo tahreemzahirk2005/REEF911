@@ -105,6 +105,7 @@ html, body, .stApp, .stApp p, .stApp label, .stApp input, .stApp textarea, .stAp
     radial-gradient(35% 20% at 70% 60%, rgba(168,230,207,0.05), transparent 70%),
     radial-gradient(30% 18% at 40% 85%, rgba(53,224,193,0.04), transparent 70%);
   animation: drift 38s ease-in-out infinite alternate;
+  will-change: transform;
 }}
 @keyframes drift {{ 0% {{transform:translate3d(0,0,0) scale(1)}} 100% {{transform:translate3d(4%,-3%,0) scale(1.08)}} }}
 @media (prefers-reduced-motion: reduce) {{ *, .stApp::before {{ animation:none !important; transition:none !important; }} }}
@@ -177,14 +178,15 @@ div[data-testid="stVerticalBlockBorderWrapper"][style*="border"], .st-key-panel,
 .hero .display {{ font-size:clamp(3.2rem, 8vw, 6.6rem); }}
 .hero .display b {{ font-weight:400; color:var(--coral); }}
 .hero .sub {{ font-family:{FONT_DISPLAY}; font-style:italic; font-size:clamp(1.3rem,2.4vw,1.9rem); color:var(--foam); margin-bottom:1rem; }}
-.hero svg.waves {{ position:absolute; left:0; right:0; bottom:0; width:200%; height:120px; opacity:.5; animation:swell 26s linear infinite; }}
+.hero svg.waves {{ position:absolute; left:0; right:0; bottom:0; width:200%; height:120px; opacity:.5; animation:swell 26s linear infinite; will-change:transform; }}
 @keyframes swell {{ to {{ transform:translateX(-50%); }} }}
 .hero .rays {{ position:absolute; inset:0; pointer-events:none;
   background: repeating-linear-gradient(105deg, rgba(168,230,207,0.035) 0 2px, transparent 2px 70px);
-  mask-image: linear-gradient(180deg, black, transparent 75%); animation:shimmer 14s ease-in-out infinite alternate; }}
+  mask-image: linear-gradient(180deg, black, transparent 75%); animation:shimmer 14s ease-in-out infinite alternate;
+  will-change:transform, opacity; }}
 @keyframes shimmer {{ to {{ transform:translateX(40px); opacity:.6; }} }}
 .particles span {{ position:absolute; bottom:-10px; width:3px; height:3px; border-radius:50%; background:var(--foam); opacity:0;
-  animation:rise linear infinite; }}
+  animation:rise linear infinite; will-change:transform, opacity; }}
 @keyframes rise {{ 0% {{ transform:translateY(0); opacity:0 }} 15% {{ opacity:.55 }} 100% {{ transform:translateY(-420px); opacity:0 }} }}
 
 /* Stat ribbon: editorial numbers separated by hairlines, not cards. */
@@ -324,11 +326,14 @@ def cell_text_colors(z, zmin, zmax, flip=0.62):
 
 def annotate_cells(fig, x, y, z, text, zmin, zmax, size=12):
     colors = cell_text_colors(z, zmin, zmax)
+    cells = []
     for i, yy in enumerate(y):
         for j, xx in enumerate(x):
             if text[i][j]:
-                fig.add_annotation(x=xx, y=yy, text=text[i][j], showarrow=False,
-                                   font=dict(size=size, color=colors[i][j]))
+                cells.append(dict(x=xx, y=yy, text=text[i][j], showarrow=False,
+                                  font=dict(size=size, color=colors[i][j])))
+    if cells:
+        fig.update_layout(annotations=cells)
 
 
 def chart(fig, **kwargs):

@@ -246,8 +246,7 @@ def importance(imp, exp, alg):
 
 def error_analysis(err, exp, alg):
     try:
-        pred = data.predictions()
-        p = pred[(pred.experiment == exp) & (pred.model == alg)]
+        p = data.model_predictions(exp, alg)
     except data.Missing:
         p = None
     a, b = st.columns([1.15, 1], gap="large")
@@ -306,11 +305,8 @@ def tuning_table(exp, alg):
         t.caption("Settings were chosen by mean F1 over three folds that never split a reef site. Test sites were untouched.")
 
 
-@guarded
-def main():
-    t.page_intro("04", "Model Laboratory", "Twenty models. <em>One fair test.</em>",
-                 "Five algorithms × four feature sets, all tuned on the same grouped folds and scored on the same 3,442 surveys "
-                 "from reef sites none of them saw in training. Every number below is read from the saved evaluation files.")
+@st.fragment
+def dashboard():
     scores = data.scores()
     s = scores.set_index(["experiment", "model"])
     exp, alg = controls()
@@ -342,6 +338,14 @@ def main():
               "Score distributions by outcome, and the typical conditions behind hits, misses and false alarms.")
     error_analysis(data.errors(), exp, alg)
     tuning_table(exp, alg)
+
+
+@guarded
+def main():
+    t.page_intro("04", "Model Laboratory", "Twenty models. <em>One fair test.</em>",
+                 "Five algorithms × four feature sets, all tuned on the same grouped folds and scored on the same 3,442 surveys "
+                 "from reef sites none of them saw in training. Every number below is read from the saved evaluation files.")
+    dashboard()
 
 
 main()
