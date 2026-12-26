@@ -58,14 +58,14 @@ On macOS or Linux, use `.venv/bin/python` in place of the Windows path. The app 
 - *One colour, one meaning.* Turquoise always means "no recorded bleaching" and coral always means "bleached". The four learned models use a separate categorical set, checked for colour-vision deficiency and contrast on the dark surface, and every line also has its own dash style. The notebook figures use light-paper steps of the same hues.
 - *Real data only.* Maps, distributions and timelines read `data/processed/eligible.csv`. Model views read `outputs/metrics/`. The simulator reads `models/*.joblib`. Nothing is simulated or mocked. The coral drawing is labelled as illustrative.
 - *Estimate ≠ validated risk.* Every gauge sits beside held-out recall, precision and ROC-AUC, plus an empirical check of the score against real outcomes. Probabilities are explicitly described as uncalibrated.
-- *Fast and safe.* Data and models are cached (`st.cache_data` / `st.cache_resource`). A slider move only calls `predict_proba`. If an artifact is missing (for example, after deleting `models/`), that panel shows an empty state instead of an error.
+- *Fast and safe.* Data and models are cached (`st.cache_data` / `st.cache_resource`), and interactive controls use `st.fragment` so a slider or filter reruns only the affected panels. A slider move only scores the saved pipelines — no retraining — and batches scenario, explanation and landscape scoring into combined `predict_proba` calls. If an artifact is missing (for example, after deleting `models/`), the affected view or section shows a helpful empty state instead of an error.
 - *No paid services.* Plotly maps use built-in Natural Earth geometry. There are no API keys or tile servers. Fonts load from Google Fonts, and system fonts are the offline fallback.
 
 To refresh the screenshots, start the app on port 8611 and run `python scripts/capture_screenshots.py --full`. This needs `pip install playwright` and drives the locally installed Chrome.
 
 ## Reproduce the project
 
-The notebook includes all outputs. To inspect them, open it directly on GitHub or in Jupyter. To rerun, use Python 3.14 with the pinned packages. Run commands from the repository root. The provided checkout already has the local data, fitted models and a tested Windows environment.
+The notebook includes all outputs. To inspect them, open it directly on GitHub or in Jupyter. To rerun, use Python 3.14 with the pinned packages. Run commands from the repository root. A fresh clone includes the processed survey table, fitted models and saved outputs needed to run the app; the raw survey CSV and NOAA cache are not committed, so add them before rerunning the pipeline.
 
 ### Fresh installation on Windows PowerShell
 
@@ -74,7 +74,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-Place the unmodified [BCO-DMO 773466 survey CSV](https://www.bco-dmo.org/dataset/773466/description) at `global_bleaching_environmental.csv` in the root or point `coral_csv` in [config.yaml](config.yaml) at that file. The file is already present in the original project folder. The downloader checks the public release by SHA-256 before making any location requests. Do not resave the input in Excel.
+Place the unmodified [BCO-DMO 773466 survey CSV](https://www.bco-dmo.org/dataset/773466/description) at `global_bleaching_environmental.csv` in the root or point `coral_csv` in [config.yaml](config.yaml) at that file. The downloader checks the public release by SHA-256 before making any location requests. Do not resave the input in Excel.
 
 ```powershell
 .\.venv\Scripts\python.exe download_data.py
@@ -168,7 +168,7 @@ Bleaching prevalence was 58.3% among matched surveys and 45.0% among unmatched s
 
 ## GitHub and data handling
 
-The repository includes code, aggregate results, the executed notebook and figures. The [ignore rules](.gitignore) exclude source data and documents, the NOAA cache, processed surveys, row-level predictions and splits, fitted pipelines, virtual environments and temporary files. Check `git status --short --untracked-files=all` before committing. Keep source data under the data providers' own terms.
+The repository commits the code, executed notebook, figures, aggregate metrics, the processed eligible table, fitted pipelines, row-level predictions and the split ledger needed to run and verify the app. The [ignore rules](.gitignore) exclude root-level source CSV/PDF/DOCX inputs, `data/raw/` and intermediate processed tables, NOAA network files, temporary outputs, virtual environments, caches and local secrets. Check `git status --short --untracked-files=all` before committing. Keep source data under the data providers' own terms.
 
 **Proposed roles** · Tahreem Zahir Khan — integration and model development. Sarmad Saleem — preprocessing and exploratory analysis.  
 **Course** · Dr. Junaid Younas, instructor · Iram Tariq Bhatti, lab engineer.
